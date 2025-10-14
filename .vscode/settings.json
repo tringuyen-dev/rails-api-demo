@@ -1,0 +1,39 @@
+{
+    "editor.defaultFormatter": null,
+    "editor.formatOnSave": false,
+
+    // Ruby LSP Configuration
+    "rubyLsp.enabledFeatures": {
+        "diagnostics": true,
+        "formatting": true,
+        "documentSymbols": true,
+        "foldingRanges": true,
+        "selectionRanges": true,
+        "semanticHighlighting": true,
+        "completion": true,
+        "codeLens": true,
+        "definition": true,
+        "workspaceSymbol": true,
+        "signatureHelp": true,
+        "typeHierarchy": true
+    },
+
+    // Enable RuboCop linting
+    "rubyLsp.linters": ["rubocop"],
+
+    // Enable RuboCop formatting
+    "rubyLsp.formatter": "rubocop",
+
+    // Optional: Auto-format Ruby files on save
+    "[ruby]": {
+        "editor.defaultFormatter": "Shopify.ruby-lsp",
+        "editor.formatOnSave": true,
+        "editor.formatOnType": false,
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        "editor.semanticHighlighting.enabled": true,
+        "editor.codeActionsOnSave": {
+            "source.fixAll.rubocop": "explicit"
+        }
+    }
+}

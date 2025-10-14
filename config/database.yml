@@ -1,0 +1,41 @@
+# PostgreSQL configuration for Docker
+# Can also work with SQLite for local development
+#
+# Docker setup uses PostgreSQL (like Laravel with MySQL)
+# Native setup can use SQLite (simpler)
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Docker environment variables
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  username: <%= ENV.fetch("DATABASE_USERNAME", "postgres") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "password") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "rails_api_demo_development") %>
+
+test:
+  <<: *default
+  database: rails_api_demo_test
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: rails_api_demo_production
+    username: rails_api_demo
+    password: <%= ENV["RAILS_API_DEMO_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: rails_api_demo_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: rails_api_demo_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: rails_api_demo_production_cable
+    migrations_paths: db/cable_migrate

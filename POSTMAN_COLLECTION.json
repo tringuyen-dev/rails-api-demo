@@ -1,0 +1,362 @@
+{
+  "info": {
+    "name": "Rails API Demo",
+    "description": "Complete API collection for Rails API Demo project with Authentication, Posts, and Comments endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user\": {\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "signup"]
+            },
+            "description": "Register a new user account.\n\nValidation rules:\n- name: required\n- email: required, valid email format, unique\n- password: required, minimum 6 characters\n- password_confirmation: required, must match password\n\nReturns user info and JWT token on success."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Automatically save JWT token to collection variable",
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.token) {",
+                  "        pm.collectionVariables.set(\"jwt_token\", jsonData.data.token);",
+                  "        console.log(\"JWT token saved to collection variable\");",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Authenticate user and receive JWT token.\n\nProvide email and password. Returns user info and JWT token on success.\n\nThe token is automatically saved to the collection variable 'jwt_token' and can be used for authenticated requests."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}",
+                "description": "JWT token from login/signup"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "me"]
+            },
+            "description": "Get authenticated user information.\n\nRequires JWT token in Authorization header.\nUse the 'jwt_token' collection variable which is automatically set after login."
+          },
+          "response": []
+        }
+      ],
+      "description": "User authentication endpoints - Signup, Login, and Get Current User"
+    },
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "Get All Posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts"]
+            },
+            "description": "Retrieve all posts with their comments. Posts are ordered by creation date (newest first)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Post",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1"]
+            },
+            "description": "Retrieve a specific post by ID with all its comments."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"post\": {\n    \"title\": \"My New Post\",\n    \"body\": \"This is the content of my new post. It should be at least 10 characters long.\",\n    \"author\": \"John Doe\",\n    \"published\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts"]
+            },
+            "description": "Create a new post.\n\nValidation rules:\n- title: required, 3-100 characters\n- body: required\n- author: required\n- published: boolean (optional, defaults to false)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Post",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"post\": {\n    \"title\": \"Updated Post Title\",\n    \"published\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1"]
+            },
+            "description": "Update an existing post. You can update any field(s)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Post",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1"]
+            },
+            "description": "Delete a post. This will also delete all associated comments (cascade delete)."
+          },
+          "response": []
+        }
+      ],
+      "description": "CRUD operations for blog posts"
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Get Post Comments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1/comments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1", "comments"]
+            },
+            "description": "Retrieve all comments for a specific post. Comments are ordered by creation date (newest first)."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": {\n    \"body\": \"Great post! Very informative.\",\n    \"author\": \"Jane Smith\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1/comments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1", "comments"]
+            },
+            "description": "Create a new comment on a post.\n\nValidation rules:\n- body: required\n- author: required"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Comment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": {\n    \"body\": \"Updated comment text\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1/comments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1", "comments", "1"]
+            },
+            "description": "Update an existing comment."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Comment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/posts/1/comments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "posts", "1", "comments", "1"]
+            },
+            "description": "Delete a comment from a post."
+          },
+          "response": []
+        }
+      ],
+      "description": "CRUD operations for post comments (nested resource)"
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/up",
+              "host": ["{{base_url}}"],
+              "path": ["up"]
+            },
+            "description": "Check if the application is running. Returns 200 if healthy, 500 if there are issues."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
