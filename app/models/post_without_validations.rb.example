@@ -1,0 +1,46 @@
+# Example: Post model WITHOUT validations
+# When using Form Objects or Service Objects, you can keep models clean
+# and only focus on associations and business logic
+
+class Post < ApplicationRecord
+  # Associations only (like Laravel relationships)
+  has_many :comments, dependent: :destroy
+
+  # Scopes (query helpers)
+  scope :published, -> { where(published: true) }
+  scope :draft, -> { where(published: false) }
+  scope :recent, -> { order(created_at: :desc) }
+  scope :by_author, ->(author) { where(author: author) }
+
+  # Business logic methods
+  def publish!
+    update(published: true)
+  end
+
+  def unpublish!
+    update(published: false)
+  end
+
+  def published?
+    published
+  end
+
+  # Computed properties
+  def excerpt(length = 100)
+    body.truncate(length)
+  end
+
+  def comment_count
+    comments.count
+  end
+end
+
+# Validations are handled in:
+# - app/forms/post_form.rb (for create/update forms)
+# - app/services/post_creator_service.rb (for complex operations)
+# - app/contracts/post_contract.rb (for schema validation)
+
+# This approach is similar to Laravel where:
+# - Models have relationships and business logic
+# - FormRequests handle validation
+# - Services handle complex operations
