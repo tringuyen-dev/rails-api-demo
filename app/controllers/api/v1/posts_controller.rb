@@ -1,5 +1,6 @@
 class Api::V1::PostsController < ApplicationController
   include Authenticable
+  include Authorizable
 
   # Like Laravel's __construct with Model injection
   before_action :set_post, only: [ :show, :update, :destroy ]
@@ -7,8 +8,8 @@ class Api::V1::PostsController < ApplicationController
   # Require authentication for write operations (like Laravel middleware)
   before_action :authenticate_request!, except: [ :index, :show ]
 
-  # Require authorization - only owner can update/delete (like Laravel policies)
-  before_action :authorize_post_owner!, only: [ :update, :destroy ]
+  # Require authorization - only owner or moderator can update/delete (like Laravel policies)
+  before_action :authorize_post_access!, only: [ :update, :destroy ]
 
   # GET /api/v1/posts
   # Like Laravel's index() method
@@ -83,12 +84,11 @@ class Api::V1::PostsController < ApplicationController
     @post = Post.find(params[:id])
   end
 
-  # Authorization check - ensure user owns the post
+  # Authorization check - ensure user owns the post or is moderator/admin
   # Like Laravel's authorize() or policies
-  def authorize_post_owner!
-    # Raise custom exception if not authorized
-    # Error is caught by ExceptionHandler concern
-    raise NotAuthorizedError unless @post.user_id == current_user.id
+  # With RBAC, moderators and admins can modify any post
+  def authorize_post_access!
+    authorize_owner_or_moderator!(@post)
   end
 
   # Strong parameters (like Laravel's Request validation)

@@ -26,7 +26,8 @@ production:
     <<: *default
     database: rails_api_demo_production
     username: rails_api_demo
-    password: <%= ENV["RAILS_API_DEMO_DATABASE_PASSWORD"] %>
+    # Production uses encrypted credentials with ENV fallback
+    password: <%= Rails.application.credentials.dig(:production, :database, :password) || ENV["RAILS_API_DEMO_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: rails_api_demo_production_cache

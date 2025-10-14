@@ -6,13 +6,32 @@
 #   decoded = JsonWebToken.decode(token)
 #
 # Configuration:
-#   Set JWT_SECRET_KEY in your .env file
-#   Example: JWT_SECRET_KEY=your_super_secret_key_here
+#   Development: Set JWT_SECRET_KEY in .env file (optional, will use credentials or secret_key_base)
+#   Production: Set credentials.production.jwt.secret_key via: EDITOR="code --wait" rails credentials:edit
 
 class JsonWebToken
-  # Secret key to encode/decode tokens from ENV variable
-  # Falls back to Rails secret_key_base if not set (not recommended for production)
-  SECRET_KEY = ENV.fetch("JWT_SECRET_KEY") { Rails.application.secret_key_base }
+  # Secret key to encode/decode tokens
+  # Development: Uses .env file (JWT_SECRET_KEY) or credentials
+  # Production: Uses Rails encrypted credentials
+  #
+  # Priority:
+  #   Production:
+  #     1. credentials.production.jwt.secret_key
+  #     2. credentials.jwt.secret_key
+  #     3. Fallback to secret_key_base
+  #   Development/Test:
+  #     1. ENV['JWT_SECRET_KEY'] from .env file
+  #     2. credentials.jwt.secret_key
+  #     3. Fallback to secret_key_base
+  SECRET_KEY = if Rails.env.production?
+    Rails.application.credentials.dig(:production, :jwt, :secret_key) ||
+      Rails.application.credentials.dig(:jwt, :secret_key) ||
+      Rails.application.secret_key_base
+  else
+    ENV["JWT_SECRET_KEY"] ||
+      Rails.application.credentials.dig(:jwt, :secret_key) ||
+      Rails.application.secret_key_base
+  end
 
   # Encode a payload into a JWT token
   # @param payload [Hash] Data to encode in the token (e.g., { user_id: 1 })

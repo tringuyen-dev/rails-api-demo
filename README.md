@@ -42,7 +42,7 @@ docker-compose exec web rails db:create db:migrate
 docker-compose exec web rails console
 ```
 
-See [DOCKER_SETUP.md](DOCKER_SETUP.md) for detailed Docker configuration.
+See [DOCKER_SETUP.md](docs/DOCKER_SETUP.md) for detailed Docker configuration.
 
 ### Local Development
 
@@ -57,56 +57,83 @@ rails db:create db:migrate
 rails server
 ```
 
-## Authentication
+## Authentication & Authorization
 
-This project implements JWT authentication with:
+This project implements JWT authentication with Role-Based Access Control (RBAC):
 
+**Authentication:**
 - User registration (signup)
 - User login with JWT token generation
 - Protected routes using JWT authentication
 - Secure password handling with bcrypt
 
-**Note**: Refresh token functionality is documented but not yet fully implemented. See documentation files for planned architecture.
+**Authorization (RBAC):**
+- 4 role levels: guest, user, moderator, admin
+- Role-based endpoint protection
+- Resource ownership checks
+- Hierarchical permission system
 
 **Guides**:
-- [QUICK_START_AUTH.md](QUICK_START_AUTH.md) - Quick authentication testing
-- [JWT_AUTHENTICATION_GUIDE.md](JWT_AUTHENTICATION_GUIDE.md) - Planned implementation details
+- [QUICK_START_AUTH.md](docs/QUICK_START_AUTH.md) - Quick authentication testing
+- [JWT_AUTHENTICATION_GUIDE.md](docs/JWT_AUTHENTICATION_GUIDE.md) - JWT implementation details
+- [RBAC_GUIDE.md](docs/RBAC_GUIDE.md) - Complete RBAC guide with examples
 
 ## API Documentation
 
 ### Core Endpoints
 
-**Implemented:**
+**Authentication:**
 - `POST /api/v1/auth/signup` - Create new user account
 - `POST /api/v1/auth/login` - Login and receive JWT token
 - `GET /api/v1/auth/me` - Get current authenticated user info (requires token)
 
-**Planned (see documentation):**
-- `POST /api/v1/auth/refresh` - Refresh access token
-- `POST /api/v1/auth/logout` - Logout and invalidate tokens
+**Admin (RBAC - requires admin role):**
+- `GET /api/v1/admin/users` - List all users
+- `GET /api/v1/admin/users/:id` - Show user details
+- `PATCH /api/v1/admin/users/:id` - Update user (including role)
+- `DELETE /api/v1/admin/users/:id` - Delete user
+
+**Posts (RBAC - moderators can edit any post):**
+- `GET /api/v1/posts` - List all posts (public)
+- `POST /api/v1/posts` - Create post (authenticated users)
+- `PATCH /api/v1/posts/:id` - Update post (owner or moderator)
+- `DELETE /api/v1/posts/:id` - Delete post (owner or moderator)
 
 Full API documentation available:
-- [API_DOCUMENTATION.md](API_DOCUMENTATION.md) - Complete endpoint reference
-- [API_GUIDE.md](API_GUIDE.md) - API usage patterns
+- [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) - Complete endpoint reference
+- [API_GUIDE.md](docs/API_GUIDE.md) - API usage patterns
 - [POSTMAN_COLLECTION.json](POSTMAN_COLLECTION.json) - Import into Postman for testing
 
 ## Architecture & Patterns
+
+### Exception Handling
+
+This project uses centralized exception handling for clean, consistent error responses:
+
+- Authorization methods raise exceptions (not render JSON)
+- ExceptionHandler concern catches and formats all errors
+- Custom error classes for different error types (InsufficientRoleError, NotOwnerError, etc.)
+- Catch-all handler for unexpected errors (production only)
+- Follows Laravel's exception handler pattern
+
+**Guide**:
+- [ERROR_HANDLING_COMPLETE_GUIDE.md](docs/ERROR_HANDLING_COMPLETE_GUIDE.md) - Development vs production handling
 
 ### Form Objects
 
 This project demonstrates a Laravel-like Form Request pattern in Rails using dry-validation:
 
-- [VALIDATION_PATTERNS.md](VALIDATION_PATTERNS.md) - Comprehensive validation strategies
-- [LARAVEL_VS_RAILS_VALIDATION.md](LARAVEL_VS_RAILS_VALIDATION.md) - Laravel comparison
-- [TEST_FORM_OBJECT.md](TEST_FORM_OBJECT.md) - Form object testing examples
+- [VALIDATION_PATTERNS.md](docs/VALIDATION_PATTERNS.md) - Comprehensive validation strategies
+- [LARAVEL_VS_RAILS_VALIDATION.md](docs/LARAVEL_VS_RAILS_VALIDATION.md) - Laravel comparison
+- [TEST_FORM_OBJECT.md](docs/TEST_FORM_OBJECT.md) - Form object testing examples
 
 ### Infrastructure
 
-- [INFRASTRUCTURE_GUIDE.md](INFRASTRUCTURE_GUIDE.md) - Complete infrastructure setup and deployment guide
+- [INFRASTRUCTURE_GUIDE.md](docs/INFRASTRUCTURE_GUIDE.md) - Complete infrastructure setup and deployment guide
 
 ### Console Examples
 
-- [RAILS_CONSOLE_EXAMPLES.md](RAILS_CONSOLE_EXAMPLES.md) - Useful Rails console commands for testing
+- [RAILS_CONSOLE_EXAMPLES.md](docs/RAILS_CONSOLE_EXAMPLES.md) - Useful Rails console commands for testing
 
 ## Project Structure
 
@@ -177,16 +204,57 @@ This application is configured for deployment with:
 - **Docker**: Production-optimized Dockerfile included
 - **Environment Variables**: Secure configuration management
 
-See [INFRASTRUCTURE_GUIDE.md](INFRASTRUCTURE_GUIDE.md) for deployment instructions.
+See [INFRASTRUCTURE_GUIDE.md](docs/INFRASTRUCTURE_GUIDE.md) for deployment instructions.
 
-## Environment Variables
+## Configuration
 
-Create a `.env` file (not tracked in git):
+This project uses a hybrid approach for managing secrets:
+- **Local Development**: `.env` file for easy configuration
+- **Production**: Rails encrypted credentials for security
 
-```env
-DATABASE_URL=postgresql://user:password@localhost/rails_api_demo
-SECRET_KEY_BASE=your_secret_key_here
-RAILS_ENV=development
+### Local Development Setup
+
+1. Copy the environment template:
+```bash
+cp .env.example .env
+```
+
+2. Edit `.env` with your local settings (database, JWT key, etc.)
+
+3. The `.env` file is gitignored and safe for local development
+
+### Production Configuration
+
+Production secrets are stored in Rails encrypted credentials:
+
+```bash
+# Edit production credentials
+EDITOR="code --wait" rails credentials:edit --environment production
+```
+
+Add production secrets:
+```yaml
+jwt:
+  secret_key: <your_production_jwt_key>
+
+database:
+  password: <your_production_db_password>
+```
+
+**Deployment:**
+Set `RAILS_MASTER_KEY` environment variable on your server with the value from `config/master.key`
+
+### Security Notes
+
+```
+┌─────────────────────────────────────────────────────────┐
+│ File                    │ Commit to Git? │ Environment  │
+├─────────────────────────────────────────────────────────┤
+│ .env                    │ ❌ NO          │ Development  │
+│ .env.example            │ ✅ YES         │ Template     │
+│ credentials.yml.enc     │ ✅ YES         │ Production   │
+│ master.key              │ ❌ NO          │ Production   │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ## Contributing

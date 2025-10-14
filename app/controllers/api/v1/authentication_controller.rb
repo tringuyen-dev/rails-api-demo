@@ -24,8 +24,8 @@ class Api::V1::AuthenticationController < ApplicationController
     user = User.new(signup_params)
 
     if user.save
-      # Generate JWT token for the new user
-      token = JsonWebToken.encode(user_id: user.id)
+      # Generate JWT token for the new user (include role for RBAC)
+      token = JsonWebToken.encode(user_id: user.id, role: user.role)
 
       render json: {
         status: "success",
@@ -57,8 +57,8 @@ class Api::V1::AuthenticationController < ApplicationController
     # authenticate method is provided by has_secure_password
     # It compares the provided password with the stored password_digest
     if user&.authenticate(params[:password])
-      # Generate JWT token
-      token = JsonWebToken.encode(user_id: user.id)
+      # Generate JWT token (include role for RBAC)
+      token = JsonWebToken.encode(user_id: user.id, role: user.role)
 
       render json: {
         status: "success",
@@ -103,6 +103,7 @@ class Api::V1::AuthenticationController < ApplicationController
       id: user.id,
       name: user.name,
       email: user.email,
+      role: user.role,
       created_at: user.created_at,
       updated_at: user.updated_at
     }
