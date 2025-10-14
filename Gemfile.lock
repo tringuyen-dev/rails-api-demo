@@ -156,7 +156,7 @@ GEM
     json (2.15.1)
     jsonapi-serializer (2.2.0)
       activesupport (>= 4.2)
-    jwt (2.10.2)
+    jwt (3.1.2)
       base64
     kamal (2.7.0)
       activesupport (>= 7.0)
@@ -410,7 +410,7 @@ DEPENDENCIES
   debug
   dry-validation (~> 1.11)
   jsonapi-serializer (~> 2.2)
-  jwt (~> 2.8)
+  jwt (~> 3.1)
   kamal
   pg (~> 1.5)
   puma (>= 5.0)
