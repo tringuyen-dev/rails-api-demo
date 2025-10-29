@@ -54,7 +54,7 @@ end
 
 gem "dry-validation", "~> 1.11"
 
-gem "ruby-lsp", "~> 0.26.1"
+gem "ruby-lsp", "~> 0.26.2"
 
 gem "syntax_tree", "~> 6.3"
 gem "rubocop", "~> 1.81"
