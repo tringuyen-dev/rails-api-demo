@@ -232,7 +232,7 @@ GEM
       prettyprint
     prettier_print (1.2.1)
     prettyprint (0.2.0)
-    prism (1.5.2)
+    prism (1.6.0)
     psych (5.2.6)
       date
       stringio
@@ -320,7 +320,7 @@ GEM
       rubocop (>= 1.72)
       rubocop-performance (>= 1.24)
       rubocop-rails (>= 2.30)
-    ruby-lsp (0.26.1)
+    ruby-lsp (0.26.3)
       language_server-protocol (~> 3.17.0)
       prism (>= 1.2, < 2.0)
       rbs (>= 3, < 5)
@@ -418,7 +418,7 @@ DEPENDENCIES
   rbs (~> 3.9)
   rubocop (~> 1.81)
   rubocop-rails-omakase
-  ruby-lsp (~> 0.26.1)
+  ruby-lsp (~> 0.26.3)
   solid_cable
   solid_cache
   solid_queue
